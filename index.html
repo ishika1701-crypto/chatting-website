@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#092b3d">
+<title>TTDD22</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:10px;display:grid;place-items:center;background:linear-gradient(145deg,#071b2c,#075b66);font-family:system-ui,Arial,sans-serif;color:#173344}
+.app{width:min(100%,490px);height:min(900px,calc(100vh - 20px));min-height:610px;background:#f4f8fa;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 65px #0006}
+header{padding:16px 18px;background:linear-gradient(120deg,#0b2b46,#087f83);color:#fff}
+.brand{display:flex;gap:11px;align-items:center}.logo{width:44px;height:44px;border-radius:14px;background:#ffffff22;display:grid;place-items:center;font-size:22px}
+h1{font-size:21px;letter-spacing:1px;margin:0}.sub{font-size:11px;opacity:.85}.status{font-size:12px;margin-top:10px;color:#d8fff4}
+.setup{padding:12px;background:#fff;border-bottom:1px solid #dce6eb;display:grid;gap:8px}
+label{font-size:12px;font-weight:700;color:#365366}input{width:100%;min-width:0;border:1px solid #cbd9e0;border-radius:10px;padding:10px;font:inherit;color:#183748;background:#fbfdfe}
+.row{display:flex;gap:7px}.row input{flex:1}button{border:0;border-radius:10px;padding:10px 12px;background:#087f83;color:white;font:700 12px system-ui;cursor:pointer;white-space:nowrap}button:disabled{opacity:.45}
+.note{font-size:10px;color:#657b86;line-height:1.4}
+.chathead{padding:10px 14px;background:#eaf1f3;border-bottom:1px solid #dbe4e8;display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.messages{flex:1;overflow:auto;padding:13px;display:flex;flex-direction:column;gap:8px;background:#eaf0f1;background-image:radial-gradient(#cbd8da .6px,transparent .6px);background-size:12px 12px}
+.bubble{max-width:86%;padding:10px 12px;border-radius:13px;background:white;box-shadow:0 1px 3px #1232;align-self:flex-start;overflow-wrap:anywhere;font-size:14px}.bubble.mine{align-self:flex-end;background:#d6f8e5}.who{font-size:10px;font-weight:700;color:#087f83;margin-bottom:4px}.time{font-size:9px;color:#71818b;text-align:right;margin-top:5px}
+.bubble img{max-width:100%;max-height:220px;border-radius:8px;display:block}.bubble audio{max-width:100%;width:230px}
+.empty{margin:auto;text-align:center;color:#657985;font-size:13px;line-height:1.6;padding:18px}
+.tools{display:flex;gap:6px;padding:8px 9px 0;background:#fff}.tools button{flex:1;padding:9px 4px;background:#e7f1f2;color:#14505b}.tools button.active{background:#087f83;color:white}
+.composer{display:flex;gap:7px;padding:9px;background:white}.composer input{flex:1}.warning{padding:8px 11px;background:#fff4d8;color:#6b4e0a;font-size:10px;line-height:1.4}
+#callLayer{position:fixed;inset:0;background:#071b2ceF;display:none;align-items:center;justify-content:center;padding:18px;z-index:5;color:white}
+.callbox{width:min(100%,380px);background:#123b4d;border:1px solid #ffffff30;border-radius:22px;padding:20px;text-align:center}
+.callbox video{width:100%;max-height:260px;background:#06131c;border-radius:14px;margin-top:10px}
+.callbuttons{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.danger{background:#bb3545}.light{background:#e7f1f2;color:#14505b}
+.hidden{display:none!important}
+@media(max-width:420px){.app{height:calc(100vh - 12px);min-height:0}.setup{padding:9px}.tools button{font-size:11px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="brand"><div class="logo">✉</div><div><h1>TTDD22</h1><div class="sub">तुम्हारा अपना मैसेंजर</div></div></div><div class="status" id="status">● इंटरनेट कनेक्शन तैयार करो</div></header>
+<section class="setup">
+ <div><label for="myId">तुम्हारी चैट आईडी (फोन नंबर नहीं)</label><input id="myId" placeholder="जैसे vivan22"></div>
+ <button id="start">TTDD22 चालू करो</button>
+ <div><label for="friendId">दोस्त की चैट आईडी</label><div class="row"><input id="friendId" placeholder="दोस्त की आईडी"><button id="connect">जुड़ो</button></div></div>
+ <div class="note">दोनों लोग अलग-अलग आईडी डालकर TTDD22 चालू करें। फिर एक-दूसरे की आईडी डालकर जुड़ें। असली फोन नंबर यहाँ मत डालना।</div>
+</section>
+<div class="chathead"><span id="chatTitle">TTDD22 चैट</span><span id="peerStatus">अभी जुड़ा नहीं</span></div>
+<section class="messages" id="messages"><div class="empty">💬<br>पहले TTDD22 चालू करो।<br>फिर दोस्त की आईडी डालकर जुड़ो।</div></section>
+<div class="tools">
+ <button id="photoBtn">📷 फोटो</button>
+ <button id="recordBtn">🎙️ वॉइस नोट</button>
+ <button id="audioCallBtn">📞 कॉल</button>
+ <button id="videoCallBtn">📹 वीडियो</button>
+</div>
+<input id="photoInput" type="file" accept="image/*" class="hidden">
+<div class="composer"><input id="message" placeholder="मैसेज लिखो…" maxlength="2000" autocomplete="off"><button id="send" disabled>भेजो ➤</button></div>
+<div class="warning">कॉल, फोटो और वॉइस नोट के लिए दोनों डिवाइस में इंटरनेट और इस पेज का खुला होना जरूरी है। कैमरा/माइक के लिए HTTPS या localhost और अनुमति चाहिए। यह शुरुआती प्रयोग है—निजी जानकारी साझा न करें।</div>
+</main>
+<div id="callLayer"><div class="callbox"><h2 id="callTitle">कॉल</h2><div id="callInfo">कनेक्शन की प्रतीक्षा…</div><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video><div class="callbuttons"><button id="answerCall">कॉल उठाओ</button><button id="endCall" class="danger">कॉल काटो</button></div></div></div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let peer=null,conn=null,mediaCall=null,localStream=null,recorder=null,chunks=[];
+function setStatus(t){$('status').textContent='● '+t}
+function safeId(s){return s.toLowerCase().trim().replace(/[^a-z0-9_-]/g,'').slice(0,30)}
+function connected(c){
+ if(conn&&conn!==c)conn.close();conn=c;$('peerStatus').textContent='जुड़ गया ✓';$('send').disabled=false;setStatus('दोस्त से जुड़ गया');
+ c.on('data',data=>handleData(data));
+ c.on('close',()=>{if(conn===c)conn=null;$('peerStatus').textContent='डिस्कनेक्ट';$('send').disabled=true;setStatus('कनेक्शन बंद हो गया')});
+ c.on('error',()=>setStatus('मैसेज कनेक्शन में समस्या'));
+}
+function addBubble(label,content,mine){
+ const empty=$('messages').querySelector('.empty');if(empty)empty.remove();
+ const b=document.createElement('div');b.className='bubble'+(mine?' mine':'');
+ const w=document.createElement('div');w.className='who';w.textContent=label;
+ b.appendChild(w);
+ if(content instanceof Blob){const url=URL.createObjectURL(content);if(content.type.startsWith('image/')){const im=document.createElement('img');im.src=url;im.alt='भेजी गई फोटो';b.appendChild(im)}else{const au=document.createElement('audio');au.controls=true;au.src=url;b.appendChild(au)}}
+ else{const t=document.createElement('div');t.textContent=String(content);b.appendChild(t)}
+ const tm=document.createElement('div');tm.className='time';tm.textContent=new Date().toLocaleTimeString('hi-IN',{hour:'2-digit',minute:'2-digit'});b.appendChild(tm);$('messages').appendChild(b);$('messages').scrollTop=$('messages').scrollHeight;
+}
+function handleData(d){if(!d)return;if(d.type==='text')addBubble('दोस्त',d.text,false);else if(d.type==='file'&&d.blob)addBubble(d.kind==='image'?'दोस्त की फोटो':'दोस्त का वॉइस नोट',d.blob,false)}
+function sendBlob(blob,kind){
+ if(!conn||!conn.open){setStatus('पहले दोस्त से जुड़ो');return}
+ if(blob.size>8*1024*1024){setStatus('फाइल 8 MB से छोटी रखो');return}
+ conn.send({type:'file',kind,blob});addBubble(kind==='image'?'तुम्हारी फोटो':'तुम्हारा वॉइस नोट',blob,true);
+}
+$('start').onclick=()=>{
+ const id=safeId($('myId').value);if(id.length<3){setStatus('कम से कम 3 अक्षर की आईडी डालो');return}
+ if(!window.Peer){setStatus('इंटरनेट लाइब्रेरी नहीं मिली; इंटरनेट जाँचो');return}
+ if(peer)peer.destroy();setStatus('आईडी शुरू हो रही है…');
+ peer=new Peer('ttdd22-'+id,{debug:1});
+ peer.on('open',()=>setStatus('TTDD22 चालू — अपनी आईडी दोस्त को बताओ'));
+ peer.on('connection',c=>c.on('open',()=>connected(c)));
+ peer.on('call',call=>{mediaCall=call;$('callLayer').style.display='flex';$('callTitle').textContent='आ रही कॉल';$('callInfo').textContent='दोस्त कॉल कर रहा है। उठाने के लिए बटन दबाओ।';$('answerCall').classList.remove('hidden')});
+ peer.on('error',e=>setStatus(e.type==='unavailable-id'?'यह आईडी पहले से इस्तेमाल है; दूसरी आईडी चुनो':'कनेक्शन समस्या: '+e.type));
+ peer.on('disconnected',()=>setStatus('इंटरनेट कनेक्शन टूट गया'));
+};
+$('connect').onclick=()=>{
+ const id=safeId($('friendId').value);if(!peer){setStatus('पहले TTDD22 चालू करो');return}if(id.length<3){setStatus('दोस्त की सही आईडी डालो');return}
+ setStatus('दोस्त से जुड़ रहे हैं…');const c=peer.connect('ttdd22-'+id,{reliable:true});c.on('open',()=>connected(c));c.on('error',()=>setStatus('नहीं जुड़ा — दोस्त की आईडी और इंटरनेट जाँचो'));
+};
+$('send').onclick=()=>{const t=$('message').value.trim();if(!t||!conn||!conn.open)return;conn.send({type:'text',text:t});addBubble('तुम',t,true);$('message').value=''};
+$('message').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click()});
+$('photoBtn').onclick=()=>$('photoInput').click();
+$('photoInput').onchange=e=>{const f=e.target.files[0];if(f){if(!f.type.startsWith('image/')){setStatus('फोटो फाइल चुनो');return}sendBlob(f,'image')}e.target.value=''};
+$('recordBtn').onclick=async()=>{
+ if(!conn||!conn.open){setStatus('पहले दोस्त से जुड़ो');return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){setStatus('इस ब्राउज़र/पेज में रिकॉर्डिंग उपलब्ध नहीं; सुरक्षित HTTPS पेज चाहिए');return}
+ if(!recorder){
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recorder=new MediaRecorder(stream);chunks=[];
+   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+   recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});sendBlob(blob,'audio');stream.getTracks().forEach(t=>t.stop());recorder=null;$('recordBtn').textContent='🎙️ वॉइस नोट'};
+   recorder.start();$('recordBtn').textContent='⏹️ रिकॉर्डिंग रोकें';setStatus('वॉइस नोट रिकॉर्ड हो रहा है…');
+  }catch(e){setStatus('माइक की अनुमति नहीं मिली')}
+ }else{recorder.stop();setStatus('वॉइस नोट भेजा जा रहा है…')}
+};
+async function startCall(video){
+ if(!peer||!$('friendId').value.trim()){setStatus('पहले दोस्त की आईडी से जुड़ो');return}
+ try{
+  localStream=await navigator.mediaDevices.getUserMedia({audio:true,video});
+  $('localVideo').srcObject=localStream;$('remoteVideo').srcObject=null;
+  mediaCall=peer.call('ttdd22-'+safeId($('friendId').value),localStream);
+  $('callLayer').style.display='flex';$('callTitle').textContent=video?'वीडियो कॉल':'वॉइस कॉल';$('callInfo').textContent='कॉल मिलाई जा रही है…';$('answerCall').classList.add('hidden');
+  mediaCall.on('stream',s=>{$('remoteVideo').srcObject=s;$('callInfo').textContent='कॉल जुड़ गई'});
+  mediaCall.on('close',endCall);mediaCall.on('error',()=>{$('callInfo').textContent='कॉल कनेक्ट नहीं हुई'});
+ }catch(e){setStatus('कैमरा/माइक अनुमति या HTTPS जरूरी है')}
+}
+peerCallAnswer();
+function peerCallAnswer(){}
+$('audioCallBtn').onclick=()=>startCall(false);$('videoCallBtn').onclick=()=>startCall(true);
+$('answerCall').onclick=async()=>{
+ if(!mediaCall)return;try{const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});localStream=stream;$('localVideo').srcObject=stream;mediaCall.answer(stream);mediaCall.on('stream',s=>{$('remoteVideo').srcObject=s;$('callInfo').textContent='कॉल जुड़ गई'});mediaCall.on('close',endCall);$('answerCall').classList.add('hidden');}catch(e){$('callInfo').textContent='माइक/कैमरा अनुमति नहीं मिली'}
+};
+function endCall(){if(mediaCall){mediaCall.close();mediaCall=null}if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}$('remoteVideo').srcObject=null;$('localVideo').srcObject=null;$('callLayer').style.display='none'}
+$('endCall').onclick=endCall;
+</script>
+</body>
+</html>
